@@ -1,0 +1,90 @@
+// FinDash — Prisma schema
+// Local-first: SQLite so the whole app runs with zero external services.
+// Domain mirrors the sibling `fintech-analytics-warehouse` repo (a digital bank):
+// customers -> accounts -> transactions, plus loans.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Customer {
+  id           String    @id @default(cuid())
+  firstName    String
+  lastName     String
+  email        String    @unique
+  country      String // ISO-ish country name
+  city         String
+  segment      String // RETAIL | PREMIUM | BUSINESS
+  status       String    @default("ACTIVE") // ACTIVE | CHURNED | DORMANT
+  riskScore    Int // 300-850 credit-style score
+  createdAt    DateTime // signup / onboarding date
+  accounts     Account[]
+  transactions Transaction[]
+  loans        Loan[]
+
+  @@index([segment])
+  @@index([status])
+  @@index([createdAt])
+}
+
+model Account {
+  id           String        @id @default(cuid())
+  customerId   String
+  customer     Customer      @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  type         String // CHECKING | SAVINGS | CREDIT | INVESTMENT
+  currency     String // USD | EUR | HNL | MXN | GBP
+  balance      Float
+  openedAt     DateTime
+  status       String        @default("OPEN") // OPEN | CLOSED | FROZEN
+  transactions Transaction[]
+
+  @@index([customerId])
+  @@index([type])
+}
+
+model Transaction {
+  id          String   @id @default(cuid())
+  accountId   String
+  account     Account  @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  customerId  String
+  customer    Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  amount      Float // positive = inflow, negative = outflow (in account currency)
+  amountUsd   Float // normalized to USD for cross-currency aggregation
+  currency    String
+  category    String // GROCERIES | DINING | TRAVEL | UTILITIES | SALARY | TRANSFER | ENTERTAINMENT | HEALTHCARE | SHOPPING | FEES
+  channel     String // CARD | ACH | WIRE | MOBILE | ATM
+  status      String   @default("COMPLETED") // COMPLETED | PENDING | FAILED
+  merchant    String
+  description String
+  createdAt   DateTime
+
+  @@index([accountId])
+  @@index([customerId])
+  @@index([category])
+  @@index([channel])
+  @@index([createdAt])
+  @@index([status])
+}
+
+model Loan {
+  id             String   @id @default(cuid())
+  customerId     String
+  customer       Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  type           String // MORTGAGE | AUTO | PERSONAL | STUDENT | BUSINESS
+  principal      Float // original amount, USD
+  balance        Float // outstanding balance, USD
+  interestRate   Float // annual %, e.g. 6.5
+  termMonths     Int
+  status         String   @default("ACTIVE") // ACTIVE | PAID_OFF | DELINQUENT | DEFAULTED
+  originatedAt   DateTime
+  monthlyPayment Float
+
+  @@index([customerId])
+  @@index([status])
+  @@index([type])
+}

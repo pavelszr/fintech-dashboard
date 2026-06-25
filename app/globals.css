@@ -1,0 +1,142 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: light dark;
+
+  /* Light theme */
+  --bg: #f7f8fa;
+  --bg-subtle: #eef0f4;
+  --bg-elevated: #ffffff;
+  --border: #e6e8ee;
+  --border-strong: #d3d7e0;
+  --text: #11151c;
+  --text-muted: #5a6273;
+  --text-subtle: #8b92a3;
+}
+
+.dark {
+  /* Dark theme — deep slate, not pure black */
+  --bg: #0a0c12;
+  --bg-subtle: #11141c;
+  --bg-elevated: #161a24;
+  --border: #232838;
+  --border-strong: #303749;
+  --text: #f1f3f8;
+  --text-muted: #9aa3b8;
+  --text-subtle: #6b7488;
+}
+
+* {
+  border-color: var(--border);
+}
+
+html {
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-feature-settings: "cv11", "ss01";
+  font-variant-numeric: tabular-nums;
+}
+
+/* Subtle grid texture behind the app shell */
+.app-bg {
+  background-image:
+    radial-gradient(circle at 100% 0%, rgba(99, 102, 241, 0.06), transparent 38%),
+    radial-gradient(circle at 0% 100%, rgba(20, 184, 166, 0.05), transparent 40%);
+}
+
+/* Thin, themed scrollbars */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 999px;
+  border: 2px solid var(--bg);
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--text-subtle);
+}
+
+@layer components {
+  .card {
+    @apply rounded-2xl border border-border bg-bg-elevated shadow-card;
+  }
+
+  .stat-chip {
+    @apply inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium;
+  }
+
+  .nav-link {
+    @apply flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium text-content-muted transition-colors hover:bg-bg-subtle hover:text-content;
+  }
+  .nav-link-active {
+    @apply bg-brand-50 text-brand-700 dark:bg-brand-500/10 dark:text-brand-400;
+  }
+
+  .badge {
+    @apply inline-flex items-center rounded-md px-2 py-0.5 text-xs font-medium ring-1 ring-inset;
+  }
+
+  .input {
+    @apply w-full rounded-lg border border-border bg-bg-elevated px-3 py-2 text-sm text-content placeholder:text-content-subtle outline-none transition focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20;
+  }
+
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg px-3 py-2 text-sm font-medium transition disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .btn-primary {
+    @apply btn bg-brand-600 text-white hover:bg-brand-700;
+  }
+  .btn-ghost {
+    @apply btn border border-border bg-bg-elevated text-content hover:bg-bg-subtle;
+  }
+}
+
+/* Recharts theming hooks */
+.recharts-cartesian-grid line {
+  stroke: var(--border);
+}
+.recharts-text {
+  fill: var(--text-subtle);
+}
+.recharts-default-tooltip {
+  background: var(--bg-elevated) !important;
+  border: 1px solid var(--border-strong) !important;
+  border-radius: 12px !important;
+}
+
+/* Shimmer for loading skeletons */
+@keyframes shimmer {
+  100% {
+    transform: translateX(100%);
+  }
+}
+.skeleton {
+  position: relative;
+  overflow: hidden;
+  background: var(--bg-subtle);
+}
+.skeleton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(127, 127, 127, 0.12),
+    transparent
+  );
+  animation: shimmer 1.4s infinite;
+}
